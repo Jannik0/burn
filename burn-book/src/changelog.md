@@ -32,6 +32,8 @@ See CONTRIBUTING.md#changelog for entry guidance. -->
   IDs through `gradient_sync_devices`. When a transfer crosses the DDP group boundary, gradients
   stay local if the loss or parameter is outside the group. Higher-order derivatives are follow-up work.
   ([#1942](https://github.com/tracel-ai/burn/issues/1942))
+- The gradient of `sqrt` is `-inf` at `-0`, as in PyTorch, instead of `+inf`, and no longer depends
+  on `pow(0, -0.5)` at `0`, which SPIR-V and WGSL leave undefined.
 
 #### Backend extensions
 

@@ -3459,12 +3459,12 @@ impl<B: Backend, C: CheckpointStrategy> FloatTensorOps<Self> for Autodiff<B, C> 
             ) {
                 let input = checkpointer.retrieve_node_output(ops.state);
                 unary::<B, _>(ops.parents, ops.node, grads, |grad| {
-                    let value = B::float_div_scalar(
-                        B::float_powf_scalar(input, (-0.5).into()),
-                        2f32.into(),
-                    );
+                    // `grad / (2 sqrt(x))` rather than `grad * x^-0.5 / 2`: it keeps the sign
+                    // of a zero (`sqrt(-0) = -0`, so the gradient there is `-inf`) and doesn't
+                    // depend on `pow(0, y < 0)`, which SPIR-V and WGSL leave undefined.
+                    let denominator = B::float_mul_scalar(B::float_sqrt(input), 2f32.into());
 
-                    B::float_mul(grad, value)
+                    B::float_div(grad, denominator)
                 });
             }
         }
